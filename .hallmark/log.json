@@ -1,0 +1,26 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "dose",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "nav": "top bar",
+  "footer": "compact hairline bar",
+  "imagery": "geometric SVG diagrams",
+  "photos": [],
+  "entry": "src/client/styles/app.css",
+  "fingerprint": "math7-annnekkk-v1",
+  "sections": [
+   "StudentHome",
+   "QuizSession",
+   "QuizResult",
+   "TheoryPage",
+   "AdminPage"
+  ],
+  "signature": "Phiếu làm bài Toán 7 with moulded choice keys and live theory drawer",
+  "waived": [],
+  "prompt": "Vietnamese Grade 7 Math exercise website on Cloudflare math7.annnekkk.com",
+  "date": "2026-12-10",
+  "mode": "build"
+ }
+]

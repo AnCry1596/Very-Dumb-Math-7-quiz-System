@@ -1,0 +1,62 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { QUESTIONS_PART_1 } from "./data/questions-part1.mjs";
+import { QUESTIONS_PART_2 } from "./data/questions-part2.mjs";
+import { THEORY_NOTES } from "./data/theory.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+
+// Deterministic option rotation so stored MCQ correct answers distribute evenly across A/B/C/D
+function distributeOptions(questions) {
+  return questions.map((q, idx) => {
+    if (q.type !== "mcq" || !Array.isArray(q.options)) return q;
+    const shift = (idx * 3 + 1) % 4;
+    const rotated = q.options.map((_, i) => q.options[(i - shift + 4) % 4]);
+    const newCorrect = (q.correct_option + shift) % 4;
+    return {
+      ...q,
+      options: rotated,
+      correct_option: newCorrect
+    };
+  });
+}
+
+function sqlStr(val) {
+  if (val === null || val === undefined) return "NULL";
+  return `'${String(val).replace(/'/g, "''")}'`;
+}
+
+const allQuestions = distributeOptions([...QUESTIONS_PART_1, ...QUESTIONS_PART_2]);
+
+const sqlLines = [
+  "-- Seed verified Vietnam Grade 7 Math (2024-2027) questions and theory notes",
+  "DELETE FROM questions;",
+  "DELETE FROM theory_notes;"
+];
+
+for (const q of allQuestions) {
+  sqlLines.push(
+    `INSERT INTO questions (type, topic, difficulty, source, year, prompt, diagram_svg, options_json, correct_option, correct_answers_json, answer_unit, explanation, active) VALUES (` +
+      `${sqlStr(q.type)}, ${sqlStr(q.topic)}, ${sqlStr(q.difficulty)}, ${sqlStr(q.source)}, ${sqlStr(q.year)}, ` +
+      `${sqlStr(q.prompt)}, ${sqlStr(q.diagram_svg ?? null)}, ` +
+      `${q.options ? sqlStr(JSON.stringify(q.options)) : "NULL"}, ` +
+      `${q.correct_option !== undefined && q.correct_option !== null ? q.correct_option : "NULL"}, ` +
+      `${q.correct_answers ? sqlStr(JSON.stringify(q.correct_answers)) : "NULL"}, ` +
+      `${sqlStr(q.answer_unit ?? "")}, ${sqlStr(q.explanation)}, 1);`
+  );
+}
+
+for (const t of THEORY_NOTES) {
+  sqlLines.push(
+    `INSERT INTO theory_notes (topic, title, summary, formulas_json, example_problem, example_solution, tips, sort_order) VALUES (` +
+      `${sqlStr(t.topic)}, ${sqlStr(t.title)}, ${sqlStr(t.summary)}, ${sqlStr(JSON.stringify(t.formulas))}, ` +
+      `${sqlStr(t.example_problem)}, ${sqlStr(t.example_solution)}, ${sqlStr(t.tips)}, ${t.sort_order});`
+  );
+}
+
+const sqlPath = path.join(rootDir, "migrations", "0002_seed.sql");
+fs.writeFileSync(sqlPath, sqlLines.join("\n") + "\n", "utf8");
+
+console.log(`Generated ${sqlPath} with ${allQuestions.length} questions and ${THEORY_NOTES.length} theory notes.`);
