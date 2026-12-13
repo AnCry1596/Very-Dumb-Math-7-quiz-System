@@ -161,8 +161,9 @@ export function gradeFillAnswer(
 
 /**
  * Calculates score on Vietnam's standard 10-point school scale.
- * With 25 MCQ + 5 Fill: each MCQ = 0.3 pts (7.5 total), each Fill = 0.5 pts (2.5 total) -> 10.0!
- * Scales cleanly if the admin changes the pool size.
+ * - With 50 questions (40 MCQ + 10 Fill): 0.2 pts each -> 8.0 + 2.0 = 10.0!
+ * - Legacy 25 MCQ + 5 Fill: 0.3 pts MCQ + 0.5 pts Fill -> 7.5 + 2.5 = 10.0!
+ * - General fallback scales evenly to 10.0.
  */
 export function calculateVietnameseScoreTen(
   scoreMcq: number,
@@ -170,12 +171,15 @@ export function calculateVietnameseScoreTen(
   scoreFill: number,
   fillTotal: number
 ): number {
+  if (mcqTotal === 40 && fillTotal === 10) {
+    const raw = (scoreMcq + scoreFill) * 0.2;
+    return Math.round(raw * 100) / 100;
+  }
   if (mcqTotal === 25 && fillTotal === 5) {
     const raw = scoreMcq * 0.3 + scoreFill * 0.5;
     return Math.round(raw * 100) / 100;
   }
-  const totalWeight = mcqTotal * 3 + fillTotal * 5;
-  if (totalWeight === 0) return 0;
-  const earnedWeight = scoreMcq * 3 + scoreFill * 5;
-  return Math.round((earnedWeight / totalWeight) * 1000) / 100;
+  const total = mcqTotal + fillTotal;
+  if (total === 0) return 0;
+  return Math.round(((scoreMcq + scoreFill) / total) * 1000) / 100;
 }

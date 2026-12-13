@@ -34,16 +34,22 @@ describe("gradeFillAnswer", () => {
 });
 
 describe("calculateVietnameseScoreTen", () => {
-  it("computes exact 10-point score for 25 MCQ + 5 Fill", () => {
+  it("computes exact 10-point score for 40 MCQ + 10 Fill (50 questions)", () => {
+    expect(calculateVietnameseScoreTen(40, 40, 10, 10)).toBe(10);
+    expect(calculateVietnameseScoreTen(36, 40, 9, 10)).toBe(9);
+    expect(calculateVietnameseScoreTen(0, 40, 0, 10)).toBe(0);
+    expect(calculateVietnameseScoreTen(35, 40, 8, 10)).toBe(8.6);
+  });
+
+  it("preserves legacy 25 MCQ + 5 Fill scoring", () => {
     expect(calculateVietnameseScoreTen(25, 25, 5, 5)).toBe(10);
     expect(calculateVietnameseScoreTen(20, 25, 4, 5)).toBe(8);
-    expect(calculateVietnameseScoreTen(0, 25, 0, 5)).toBe(0);
     expect(calculateVietnameseScoreTen(22, 25, 5, 5)).toBe(9.1);
   });
 });
 
 describe("buildRandomizedQuiz", () => {
-  it("generates exactly 25 MCQ + 5 Fill stratified across all 6 topics with shuffled options", () => {
+  it("generates exactly 40 MCQ + 10 Fill (50 total) stratified across all 6 topics with shuffled options", () => {
     const topics: TopicKey[] = [
       "quick_solve",
       "find_x",
@@ -62,7 +68,7 @@ describe("buildRandomizedQuiz", () => {
           topic,
           difficulty: "medium",
           source: "Test",
-          year: "2025-2026",
+          year: "2026-2027",
           prompt: `MCQ ${topic} ${i}`,
           diagram_svg: null,
           options: ["A", "B", "C", "D"],
@@ -80,7 +86,7 @@ describe("buildRandomizedQuiz", () => {
           topic,
           difficulty: "medium",
           source: "Test",
-          year: "2025-2026",
+          year: "2026-2027",
           prompt: `Fill ${topic} ${i}`,
           diagram_svg: null,
           options: null,
@@ -93,16 +99,16 @@ describe("buildRandomizedQuiz", () => {
       }
     }
 
-    const quiz = buildRandomizedQuiz(pool, 25, 5);
-    expect(quiz.mcqCount).toBe(25);
-    expect(quiz.fillCount).toBe(5);
-    expect(quiz.questions.length).toBe(30);
+    const quiz = buildRandomizedQuiz(pool, 40, 10);
+    expect(quiz.mcqCount).toBe(40);
+    expect(quiz.fillCount).toBe(10);
+    expect(quiz.questions.length).toBe(50);
 
     const mcqTopics = new Set(quiz.questions.filter((q) => q.type === "mcq").map((q) => q.topic));
     expect(mcqTopics.size).toBe(6);
 
     const fillTopics = new Set(quiz.questions.filter((q) => q.type === "fill").map((q) => q.topic));
-    expect(fillTopics.size).toBe(5);
+    expect(fillTopics.size).toBe(6);
 
     // Ensure no answer leakage in public payload
     for (const q of quiz.questions) {

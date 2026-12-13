@@ -100,7 +100,7 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
           <div className="desk-intro">
             <h1 className="desk-title">Luyện đề Toán 7 mỗi ngày</h1>
             <p className="desk-lead">
-              Mỗi lượt thi trộn ngẫu nhiên 25 câu trắc nghiệm và 5 câu điền đáp án từ ngân hàng đề trường THCS Việt Nam (2024–2027), kèm nhắc lại lý thuyết và lời giải chi tiết.
+              Mỗi lượt thi trộn ngẫu nhiên 40 câu trắc nghiệm và 10 câu điền đáp án (50 câu trong 45 phút) từ ngân hàng đề trường THCS Việt Nam (2024–2027), kèm nhắc lại lý thuyết và lời giải chi tiết.
             </p>
 
             <form className="start-tray" onSubmit={handleSubmit} noValidate>
@@ -155,13 +155,16 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
 
               <div className="start-tray__meta">
                 <span className="meta-chip">
-                  <span className="mono">25</span> câu trắc nghiệm (0,3đ/câu)
+                  <span className="mono">40</span> câu trắc nghiệm
                 </span>
                 <span className="meta-chip">
-                  <span className="mono">5</span> câu điền đáp án (0,5đ/câu)
+                  <span className="mono">10</span> câu điền đáp án
                 </span>
                 <span className="meta-chip">
-                  Thang điểm <span className="mono">10,0</span>
+                  Thời gian <span className="mono">45</span> phút
+                </span>
+                <span className="meta-chip">
+                  <span className="mono">0,2</span> điểm/câu (thang <span className="mono">10,0</span>)
                 </span>
               </div>
             </form>

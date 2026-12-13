@@ -560,11 +560,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
                   <span className="stat-item__value mono">{poolStats.total_active}</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-item__label">Trắc nghiệm (cần ≥ 25)</span>
+                  <span className="stat-item__label">Trắc nghiệm (cần ≥ 40)</span>
                   <span className="stat-item__value mono">{poolStats.mcq_active}</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-item__label">Điền đáp án (cần ≥ 5)</span>
+                  <span className="stat-item__label">Điền đáp án (cần ≥ 10)</span>
                   <span className="stat-item__value mono">{poolStats.fill_active}</span>
                 </div>
                 {TOPICS.map((t) => (

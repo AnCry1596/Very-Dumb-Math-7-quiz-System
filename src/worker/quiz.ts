@@ -84,8 +84,8 @@ function sampleStratified(
 
 export function buildRandomizedQuiz(
   activeQuestions: QuestionRecord[],
-  mcqTarget = 25,
-  fillTarget = 5
+  mcqTarget = 40,
+  fillTarget = 10
 ): { questions: QuizQuestionPublic[]; mcqCount: number; fillCount: number } {
   const mcqPool = activeQuestions.filter((q) => q.type === "mcq" && Array.isArray(q.options) && q.options.length === 4);
   const fillPool = activeQuestions.filter((q) => q.type === "fill" && Array.isArray(q.correct_answers) && q.correct_answers.length > 0);

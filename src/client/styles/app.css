@@ -608,6 +608,18 @@
   border: var(--rule-hair) solid var(--color-rule);
 }
 
+.quiz-bar__clock.is-warn {
+  background-color: var(--color-warn-soft);
+  border-color: var(--color-warn);
+  color: var(--color-ink);
+}
+
+.quiz-bar__clock.is-urgent {
+  background-color: var(--color-error-soft);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
 .quiz-bar__actions {
   display: flex;
   align-items: center;
@@ -896,6 +908,8 @@
   flex-direction: column;
   gap: var(--space-md);
   box-shadow: var(--shadow-card);
+  max-height: calc(100dvh - 156px);
+  overflow-y: auto;
 }
 
 .rail-panel__head {

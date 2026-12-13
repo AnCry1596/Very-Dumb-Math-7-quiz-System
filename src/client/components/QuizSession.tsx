@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -61,20 +61,64 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
     return {};
   });
 
+  const timeLimitSeconds = session.time_limit_seconds || 45 * 60;
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [filter, setFilter] = useState<SectionFilter>("all");
   const [elapsed, setElapsed] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const autoSubmittedRef = useRef(false);
+
+  const buildSubmissionAnswers = useCallback((): SubmitAnswerInput[] => {
+    return session.questions.map((q) => {
+      if (q.type === "mcq") {
+        return {
+          question_id: q.id,
+          type: "mcq",
+          selected_option: mcqAnswers[q.id] ?? null,
+          option_map: q.option_map
+        };
+      }
+      return {
+        question_id: q.id,
+        type: "fill",
+        fill_answer: (fillAnswers[q.id] ?? "").trim()
+      };
+    });
+  }, [session.questions, mcqAnswers, fillAnswers]);
+
+  const executeSubmit = useCallback(
+    async (finalDurationSeconds: number) => {
+      setConfirmOpen(false);
+      const payload = buildSubmissionAnswers();
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* ignore */
+      }
+      await onSubmit(payload, finalDurationSeconds);
+    },
+    [buildSubmissionAnswers, onSubmit, storageKey]
+  );
 
   useEffect(() => {
     const startMs = Date.parse(session.started_at) || Date.now();
     const tick = () => {
-      setElapsed(Math.max(0, Math.floor((Date.now() - startMs) / 1000)));
+      const nextElapsed = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      setElapsed(nextElapsed);
     };
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, [session.started_at]);
+
+  const remainingSeconds = Math.max(0, timeLimitSeconds - elapsed);
+
+  useEffect(() => {
+    if (remainingSeconds === 0 && !autoSubmittedRef.current && !submitting) {
+      autoSubmittedRef.current = true;
+      void executeSubmit(timeLimitSeconds);
+    }
+  }, [remainingSeconds, submitting, executeSubmit, timeLimitSeconds]);
 
   useEffect(() => {
     try {
@@ -145,40 +189,18 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
     }
   };
 
-  const executeSubmit = async () => {
-    setConfirmOpen(false);
-    const payload: SubmitAnswerInput[] = session.questions.map((q) => {
-      if (q.type === "mcq") {
-        return {
-          question_id: q.id,
-          type: "mcq",
-          selected_option: mcqAnswers[q.id] ?? null,
-          option_map: q.option_map
-        };
-      }
-      return {
-        question_id: q.id,
-        type: "fill",
-        fill_answer: (fillAnswers[q.id] ?? "").trim()
-      };
-    });
-    try {
-      sessionStorage.removeItem(storageKey);
-    } catch {
-      /* ignore */
-    }
-    await onSubmit(payload, elapsed);
-  };
-
   const handleRequestSubmit = () => {
     if (answeredCount < session.questions.length) {
       setConfirmOpen(true);
     } else {
-      void executeSubmit();
+      autoSubmittedRef.current = true;
+      void executeSubmit(Math.min(elapsed, timeLimitSeconds));
     }
   };
 
   const remaining = session.questions.length - answeredCount;
+  const clockStateClass =
+    remainingSeconds <= 60 ? "is-urgent" : remainingSeconds <= 300 ? "is-warn" : "";
 
   return (
     <div className="quiz-shell">
@@ -190,9 +212,12 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
               <CheckCircle2 size={15} aria-hidden="true" />
               {answeredCount}/{session.questions.length} đã làm
             </span>
-            <span className="quiz-bar__clock mono" aria-label="Thời gian làm bài">
+            <span
+              className={`quiz-bar__clock mono ${clockStateClass}`}
+              aria-label="Thời gian còn lại của bài thi 45 phút"
+            >
               <Clock size={15} aria-hidden="true" />
-              {formatClock(elapsed)}
+              Còn {formatClock(remainingSeconds)}
             </span>
           </div>
 
@@ -428,7 +453,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                 </strong>
                 <span>
                   {remaining === 0
-                    ? "Con đã trả lời đủ toàn bộ 30 câu hỏi."
+                    ? `Con đã trả lời đủ toàn bộ ${session.questions.length} câu hỏi.`
                     : `Còn ${remaining} câu chưa trả lời.`}
                 </span>
               </div>
@@ -538,7 +563,10 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                 type="button"
                 className="btn btn--primary"
                 disabled={submitting}
-                onClick={() => void executeSubmit()}
+                onClick={() => {
+                  autoSubmittedRef.current = true;
+                  void executeSubmit(Math.min(elapsed, timeLimitSeconds));
+                }}
               >
                 Vẫn nộp bài
               </button>

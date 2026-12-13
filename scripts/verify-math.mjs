@@ -1,9 +1,18 @@
 import katex from "katex";
 import { QUESTIONS_PART_1 } from "./data/questions-part1.mjs";
 import { QUESTIONS_PART_2 } from "./data/questions-part2.mjs";
+import { QUESTIONS_VIETJACK_CK1 } from "./data/questions-vietjack-ck1.mjs";
+import { QUESTIONS_DE_ON_TAP_01_05 } from "./data/questions-de-on-tap-01-05.mjs";
+import { QUESTIONS_DE_ON_TAP_06_10 } from "./data/questions-de-on-tap-06-10.mjs";
 import { THEORY_NOTES } from "./data/theory.mjs";
 
-const all = [...QUESTIONS_PART_1, ...QUESTIONS_PART_2];
+const all = [
+  ...QUESTIONS_PART_1,
+  ...QUESTIONS_PART_2,
+  ...QUESTIONS_VIETJACK_CK1,
+  ...QUESTIONS_DE_ON_TAP_01_05,
+  ...QUESTIONS_DE_ON_TAP_06_10
+];
 const errors = [];
 
 const TOPICS = ["quick_solve", "find_x", "percent", "rounding", "triangle", "advanced"];
@@ -88,7 +97,39 @@ const checks = [
   ["Adv4 dãy tỉ số", 4 * 2 ** 2 - 9 * 2 ** 2 + 2 * (5 * 2) ** 2, 180],
   ["Adv10 sum 2^k", Array.from({ length: 11 }, (_, i) => 2 ** i).reduce((a, b) => a + b, 0), 2047],
   ["AdvFill2", 2 * 11 + 3 * 17 - 23, 50],
-  ["AdvFill3 telescoping", Array.from({ length: 18 }, (_, i) => 1 / ((i + 2) * (i + 3))).reduce((a, b) => a + b, 0), 9 / 20]
+  ["AdvFill3 telescoping", Array.from({ length: 18 }, (_, i) => 1 / ((i + 2) * (i + 3))).reduce((a, b) => a + b, 0), 9 / 20],
+  ["VJ1 B1a", (3 / 2) ** 2 * (8 / 9) - (5 / 7) / (10 / 21), 1 / 2],
+  ["VJ1 B1b", Math.sqrt(9 / 16) * (5 / 7) + (3 / 4) * (9 / 7) - (1 / 2) ** 2 * 3, 3 / 4],
+  ["VJ1 C18 saving", (5.6 / 0.35) * 0.15, 2.4],
+  ["VJ1 B3 sum 2026", 337 * (7 + 1 + 4 + 2 + 8 + 5) + (7 + 1 + 4 + 2), 9113],
+  ["VJ2 B1a", (Math.sqrt(64) / 5) / (4 / 3) + (7 / 5) / (4 / 3), 9 / 4],
+  ["VJ2 B1b", 3 / 4 - 9 * (-1 / 3 + 7 / 6) ** 2, -11 / 2],
+  ["VJ2 B1c", Math.sqrt(4 / 9) * 1.5 - (2 / 5) / (0.5 - 0.25), -3 / 5],
+  ["VJ2 B5 bounce", 16 + 16 * (2 - 1 / 256), 767 / 16],
+  ["VJ3 B1a", ((-5) ** 3 * 2 ** 3) / (10 ** 2 * 5), -2],
+  ["VJ3 B1b", 7 * (1 / 3) ** 2 + (1 / 9) * Math.sqrt(81) - 1, 7 / 9],
+  ["VJ3 B1c", (-1 / 2) ** 3 - (5 / 13) * (13 / 7) + Math.sqrt(9 / 64) + 19 / 7, 9 / 4],
+  ["VJ3 B3c extra students", (160 * (144 / 360)) / 0.32 - 160, 40],
+  ["DOT01 B1b", (1 / 2) ** 2 + (3 / 4) / (3 / 2) - 1, -1 / 4],
+  ["DOT01 B5", (2 * 85000 + 60000) * 0.85, 195500],
+  ["DOT02 B1b", 2 / 3 - (1 / 3) * (-3 / 2) ** 2, -1 / 12],
+  ["DOT02 B5", ((42 * 2.5) / 35 - 2.5) * 60, 30],
+  ["DOT03 B1b", (-2 / 3) ** 3 * (9 / 4) + 1 / 3, -1 / 3],
+  ["DOT03 B5", 12.5 * (12.5 * 4 / 5) * (3 / 4), 93.75],
+  ["DOT04 B1d", (3 / 8) * (19 + 1 / 3 - (33 + 1 / 3)), -21 / 4],
+  ["DOT04 B5", 50 * 1.06 * (3 / 5), 31.8],
+  ["DOT05 B1b", 1 / 2 - (3 / 4 - (1 / 2) ** 3) * 2, -3 / 4],
+  ["DOT05 B5", (2 * 1.5 * 1.2 * (3 / 4)) / 0.45, 6],
+  ["DOT06 B1b", (2 / 5) ** 2 * (25 / 8) - (1 / 2) / (-1 / 4), 5 / 2],
+  ["DOT06 B5", 90 * 32000 + 30 * 32000 * 0.8 - 120 * 25000, 648000],
+  ["DOT07 B1b", (-1 / 2) ** 3 * 16 + 5 / 6 - 1 / 3, -3 / 2],
+  ["DOT07 B5", 40 - 15 - 25 * 0.6, 10],
+  ["DOT08 B1b", (2 ** 10 / 2 ** 7) * (1 / 4) ** 2 - 3 / 8, 1 / 8],
+  ["DOT08 B5", (120 / 60 + 60 / 50 - 3) * 60, 12],
+  ["DOT09 B1d", (19 / 25) * (8 / 3 - 2 / 3) + (6 / 25) * 2, 2],
+  ["DOT09 B5", 250000 * 0.9 * 0.9, 202500],
+  ["DOT10 B1b", (1 - 1 / 4) ** 2 / (9 / 8) + 1 / 2, 1],
+  ["DOT10 B5", 400000 * 0.65 * 0.75, 195000]
 ];
 
 for (const [name, actual, expected] of checks) {
@@ -106,4 +147,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log("ALL 96 QUESTIONS & 6 THEORY MODULES VERIFIED SUCCESSFULLY (0 KaTeX errors, 0 arithmetic mismatches).");
+console.log(`ALL ${all.length} QUESTIONS & ${THEORY_NOTES.length} THEORY MODULES VERIFIED SUCCESSFULLY (0 KaTeX errors, 0 arithmetic mismatches).`);

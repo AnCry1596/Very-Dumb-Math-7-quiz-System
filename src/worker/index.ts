@@ -61,7 +61,7 @@ const submitQuizSchema = z.object({
       })
     )
     .min(1)
-    .max(60)
+    .max(100)
 });
 
 const questionWriteSchema = z
@@ -193,7 +193,8 @@ app.post("/api/quiz/generate", async (c) => {
   }
 
   const activeQuestions = await getActiveQuestions(c.env.DB);
-  const { questions, mcqCount, fillCount } = buildRandomizedQuiz(activeQuestions, 25, 5);
+  const { questions, mcqCount, fillCount } = buildRandomizedQuiz(activeQuestions, 40, 10);
+  const timeLimitSeconds = 45 * 60; // 45 minutes per exam
 
   if (questions.length === 0) {
     return c.json(
@@ -210,7 +211,8 @@ app.post("/api/quiz/generate", async (c) => {
       message: "quiz_generated",
       student_name: parsed.data.student_name,
       mcq_count: mcqCount,
-      fill_count: fillCount
+      fill_count: fillCount,
+      time_limit_seconds: timeLimitSeconds
     })
   );
 
@@ -218,6 +220,7 @@ app.post("/api/quiz/generate", async (c) => {
     quiz_token: quizToken,
     student_name: parsed.data.student_name,
     started_at: startedAt,
+    time_limit_seconds: timeLimitSeconds,
     mcq_count: mcqCount,
     fill_count: fillCount,
     questions

@@ -56,6 +56,7 @@ export interface QuizSessionPayload {
   quiz_token: string;
   student_name: string;
   started_at: string;
+  time_limit_seconds: number;
   mcq_count: number;
   fill_count: number;
   questions: QuizQuestionPublic[];

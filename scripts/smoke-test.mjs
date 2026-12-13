@@ -62,8 +62,9 @@ async function main() {
     body: JSON.stringify({ student_name: "Minh Anh" })
   });
   assert(q1.status === 200, "Quiz generate 1");
-  assert(q1.json.mcq_count === 25 && q1.json.fill_count === 5, `Expected 25+5, got ${q1.json.mcq_count}+${q1.json.fill_count}`);
-  assert(q1.json.questions.length === 30, "30 questions total");
+  assert(q1.json.mcq_count === 40 && q1.json.fill_count === 10, `Expected 40+10, got ${q1.json.mcq_count}+${q1.json.fill_count}`);
+  assert(q1.json.time_limit_seconds === 2700, `Expected 2700s (45 min), got ${q1.json.time_limit_seconds}`);
+  assert(q1.json.questions.length === 50, "50 questions total");
   assert(!("correct_option" in q1.json.questions[0]), "No answer leakage");
 
   const q2 = await req("/api/quiz/generate", {
@@ -93,9 +94,9 @@ async function main() {
     })
   });
   assert(submitted.status === 200 && submitted.json.id, "Quiz submit persisted");
-  assert(submitted.json.total_questions === 30, "Graded 30 questions");
+  assert(submitted.json.total_questions === 50, "Graded 50 questions");
   assert(submitted.json.breakdown.length === 6, "All 6 topics in breakdown");
-  assert(submitted.json.results.length === 30, "30 detailed results");
+  assert(submitted.json.results.length === 50, "50 detailed results");
 
   // Review attempt by ID
   const review = await req(`/api/attempts/${submitted.json.id}`);
