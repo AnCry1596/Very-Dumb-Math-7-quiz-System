@@ -52,11 +52,16 @@ export interface QuizQuestionPublic {
   answer_unit?: string;
 }
 
+export interface PublicExamSettings {
+  allow_theory_during_quiz: boolean;
+}
+
 export interface QuizSessionPayload {
   quiz_token: string;
   student_name: string;
   started_at: string;
   time_limit_seconds: number;
+  allow_theory_during_quiz: boolean;
   mcq_count: number;
   fill_count: number;
   questions: QuizQuestionPublic[];

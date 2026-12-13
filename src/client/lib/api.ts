@@ -4,6 +4,7 @@ import type {
   DifficultyLevel,
   FormulaItem,
   PoolStats,
+  PublicExamSettings,
   QuestionRecord,
   QuestionType,
   QuizSessionPayload,
@@ -31,12 +32,14 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   getPoolStats: () => apiFetch<PoolStats>("/api/pool/stats"),
 
+  getPublicSettings: () => apiFetch<PublicExamSettings>("/api/settings/public"),
+
   getTheory: () => apiFetch<{ notes: TheoryNote[] }>("/api/theory"),
 
-  generateQuiz: (studentName: string) =>
+  generateQuiz: (studentName: string, disableTheory = false) =>
     apiFetch<QuizSessionPayload>("/api/quiz/generate", {
       method: "POST",
-      body: JSON.stringify({ student_name: studentName })
+      body: JSON.stringify({ student_name: studentName, disable_theory: disableTheory })
     }),
 
   submitQuiz: (payload: {
@@ -76,6 +79,12 @@ export const api = {
     apiFetch<{ ok: boolean }>("/api/admin/passcode", {
       method: "POST",
       body: JSON.stringify({ new_passcode: newPasscode })
+    }),
+
+  adminUpdateSettings: (payload: PublicExamSettings) =>
+    apiFetch<PublicExamSettings>("/api/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify(payload)
     }),
 
   adminListQuestions: (filters: {

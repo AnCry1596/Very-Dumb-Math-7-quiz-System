@@ -7,13 +7,16 @@ import {
   EyeOff,
   History,
   KeyRound,
+  Lock,
   LogOut,
   Pencil,
   Plus,
   RefreshCw,
   Search,
+  Settings,
   ShieldCheck,
   Trash2,
+  Unlock,
   X
 } from "lucide-react";
 import { DIFFICULTY_LABELS, TOPIC_MAP, TOPICS } from "../../shared/topics";
@@ -145,6 +148,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
   const [attemptsLoading, setAttemptsLoading] = useState(false);
 
   // Settings state
+  const [allowTheoryDuringQuiz, setAllowTheoryDuringQuiz] = useState(true);
+  const [savingExamSettings, setSavingExamSettings] = useState(false);
   const [newPasscode, setNewPasscode] = useState("");
   const [passcodeMsg, setPasscodeMsg] = useState<string | null>(null);
   const [savingPasscode, setSavingPasscode] = useState(false);
@@ -218,10 +223,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
 
   useEffect(() => {
     if (!authenticated) return;
+    api
+      .getPublicSettings()
+      .then((s) => setAllowTheoryDuringQuiz(s.allow_theory_during_quiz))
+      .catch(() => {});
+  }, [authenticated]);
+
+  useEffect(() => {
+    if (!authenticated) return;
     if (tab === "questions") void loadQuestions();
     if (tab === "theory") void loadTheory();
     if (tab === "attempts") void loadAttempts();
   }, [authenticated, tab, loadQuestions, loadTheory, loadAttempts]);
+
+  const handleToggleAllowTheory = async () => {
+    const nextVal = !allowTheoryDuringQuiz;
+    setSavingExamSettings(true);
+    try {
+      const updated = await api.adminUpdateSettings({
+        allow_theory_during_quiz: nextVal
+      });
+      setAllowTheoryDuringQuiz(updated.allow_theory_during_quiz);
+      showToast(
+        updated.allow_theory_during_quiz
+          ? "Đã bật cho phép xem Nhắc lý thuyết khi làm bài."
+          : "Đã tắt Nhắc lý thuyết khi làm bài (chế độ thi nghiêm túc)."
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Không cập nhật được cài đặt.");
+    } finally {
+      setSavingExamSettings(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -509,6 +542,42 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
           </div>
         )}
 
+        <div className="exam-policy-bar">
+          <div className="exam-policy-bar__info">
+            {allowTheoryDuringQuiz ? (
+              <Unlock size={18} aria-hidden="true" />
+            ) : (
+              <Lock size={18} aria-hidden="true" />
+            )}
+            <div>
+              <strong>Nhắc lại lý thuyết trong khi làm bài</strong>
+              <span>
+                {allowTheoryDuringQuiz
+                  ? "Đang bật: học sinh có thể mở sổ tay công thức khi làm đề (hoặc tự tắt trước khi thi)."
+                  : "Đang tắt (thi nghiêm túc): ẩn toàn bộ nút Nhắc lý thuyết trong suốt 45 phút làm bài."}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`btn btn--sm ${allowTheoryDuringQuiz ? "btn--secondary" : "btn--primary"}`}
+            disabled={savingExamSettings}
+            onClick={() => void handleToggleAllowTheory()}
+          >
+            {allowTheoryDuringQuiz ? (
+              <>
+                <Lock size={15} aria-hidden="true" />
+                <span>Tắt khi làm bài</span>
+              </>
+            ) : (
+              <>
+                <Unlock size={15} aria-hidden="true" />
+                <span>Bật lại khi làm bài</span>
+              </>
+            )}
+          </button>
+        </div>
+
         <div className="admin-tabs" role="tablist" aria-label="Danh mục quản trị">
           <button
             type="button"
@@ -546,8 +615,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
             className={`tab-pill ${tab === "settings" ? "is-active" : ""}`}
             onClick={() => switchTab("settings")}
           >
-            <KeyRound size={15} aria-hidden="true" />
-            <span>Đổi mã quản trị</span>
+            <Settings size={15} aria-hidden="true" />
+            <span>Cài đặt</span>
           </button>
         </div>
 
@@ -1168,7 +1237,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
               <div className="field">
                 <div className="field__row-head">
                   <label className="field__label" htmlFor="q-prompt">
-                    Nội dung đề bài (gõ công thức toán trong cặp dấu $...$)
+                    Nội dung đề bài (gõ công thức toán trong cặp dấu $a + b$)
                   </label>
                 </div>
                 <div className="snippet-bar">

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Lock,
   Send
 } from "lucide-react";
 import { DIFFICULTY_LABELS, TOPIC_MAP } from "../../shared/topics";
@@ -199,6 +200,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
   };
 
   const remaining = session.questions.length - answeredCount;
+  const allowTheory = session.allow_theory_during_quiz !== false;
   const clockStateClass =
     remainingSeconds <= 60 ? "is-urgent" : remainingSeconds <= 300 ? "is-warn" : "";
 
@@ -222,14 +224,21 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
           </div>
 
           <div className="quiz-bar__actions">
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => onOpenTheoryDrawer()}
-            >
-              <BookOpen size={15} aria-hidden="true" />
-              <span>Nhắc lý thuyết</span>
-            </button>
+            {allowTheory ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onOpenTheoryDrawer()}
+              >
+                <BookOpen size={15} aria-hidden="true" />
+                <span>Nhắc lý thuyết</span>
+              </button>
+            ) : (
+              <span className="strict-pill">
+                <Lock size={14} aria-hidden="true" />
+                <span>Tắt nhắc lý thuyết</span>
+              </span>
+            )}
             <button
               type="button"
               className="btn btn--primary btn--sm"
@@ -348,15 +357,17 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
                           </div>
 
                           <div className="q-sheet__tools">
-                            <button
-                              type="button"
-                              className="icon-btn"
-                              title="Xem nhanh lý thuyết chuyên đề này"
-                              onClick={() => onOpenTheoryDrawer(q.topic)}
-                            >
-                              <BookOpen size={15} aria-hidden="true" />
-                              <span>Lý thuyết</span>
-                            </button>
+                            {allowTheory && (
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                title="Xem nhanh lý thuyết chuyên đề này"
+                                onClick={() => onOpenTheoryDrawer(q.topic)}
+                              >
+                                <BookOpen size={15} aria-hidden="true" />
+                                <span>Lý thuyết</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               className={`icon-btn ${isFlagged ? "is-flagged" : ""}`}

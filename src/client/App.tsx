@@ -71,13 +71,19 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleStartQuiz = async (name: string) => {
+  const [lastDisableTheory, setLastDisableTheory] = useState(false);
+
+  const handleStartQuiz = async (name: string, disableTheory = false) => {
     setStartingQuiz(true);
     setStartError(null);
     setSubmitError(null);
     try {
-      const session = await api.generateQuiz(name);
+      const session = await api.generateQuiz(name, disableTheory);
       handleNameChange(name);
+      setLastDisableTheory(disableTheory);
+      if (!session.allow_theory_during_quiz) {
+        setDrawerOpen(false);
+      }
       setActiveResult(null);
       setActiveSession(session);
       setRoute("home");
@@ -139,6 +145,7 @@ export const App: React.FC = () => {
         route={route}
         onNavigate={navigate}
         inActiveQuiz={Boolean(activeSession)}
+        lockTheoryNav={Boolean(activeSession && activeSession.allow_theory_during_quiz === false)}
       />
 
       {route === "home" && activeSession ? (
@@ -153,7 +160,7 @@ export const App: React.FC = () => {
         <QuizResult
           result={activeResult}
           starting={startingQuiz}
-          onStartNewQuiz={() => void handleStartQuiz(activeResult.student_name)}
+          onStartNewQuiz={() => void handleStartQuiz(activeResult.student_name, lastDisableTheory)}
           onBackHome={() => {
             setActiveResult(null);
             window.scrollTo({ top: 0, behavior: "auto" });

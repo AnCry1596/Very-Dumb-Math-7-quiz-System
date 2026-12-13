@@ -1,5 +1,5 @@
 import React from "react";
-import { BookOpen, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { BookOpen, ClipboardCheck, Lock, ShieldCheck } from "lucide-react";
 
 export type AppRoute = "home" | "theory" | "admin";
 
@@ -7,12 +7,14 @@ interface TopNavProps {
   route: AppRoute;
   onNavigate: (path: string) => void;
   inActiveQuiz?: boolean;
+  lockTheoryNav?: boolean;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
   route,
   onNavigate,
-  inActiveQuiz = false
+  inActiveQuiz = false,
+  lockTheoryNav = false
 }) => {
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -58,7 +60,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             />
           </svg>
           <span className="brand__name">Toán 7</span>
-          <span className="brand__edition">2024–2027</span>
+          <span className="brand__edition">GDPT 2018</span>
         </a>
 
         <nav className="topnav" aria-label="Điều hướng chính">
@@ -71,15 +73,25 @@ export const TopNav: React.FC<TopNavProps> = ({
             <ClipboardCheck size={16} strokeWidth={2} aria-hidden="true" />
             <span>Làm đề</span>
           </a>
-          <a
-            href="/ly-thuyet"
-            className={`topnav__link ${route === "theory" ? "is-active" : ""}`}
-            aria-current={route === "theory" ? "page" : undefined}
-            onClick={(e) => handleNavClick(e, "/ly-thuyet")}
-          >
-            <BookOpen size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Nhắc lý thuyết</span>
-          </a>
+          {lockTheoryNav ? (
+            <span
+              className="topnav__locked"
+              title="Nhắc lý thuyết đang tắt trong khi làm bài"
+            >
+              <Lock size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Đã khóa lý thuyết</span>
+            </span>
+          ) : (
+            <a
+              href="/ly-thuyet"
+              className={`topnav__link ${route === "theory" ? "is-active" : ""}`}
+              aria-current={route === "theory" ? "page" : undefined}
+              onClick={(e) => handleNavClick(e, "/ly-thuyet")}
+            >
+              <BookOpen size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Nhắc lý thuyết</span>
+            </a>
+          )}
           <a
             href="/admin"
             className={`topnav__link ${route === "admin" ? "is-active" : ""}`}

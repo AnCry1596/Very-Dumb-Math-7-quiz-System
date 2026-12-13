@@ -43,7 +43,12 @@ const typeSchema = z.enum(["mcq", "fill"]);
 const difficultySchema = z.enum(["basic", "medium", "advanced"]);
 
 const generateQuizSchema = z.object({
-  student_name: z.string().trim().min(1, "Vui lòng nhập tên học sinh").max(80)
+  student_name: z.string().trim().min(1, "Vui lòng nhập tên học sinh").max(80),
+  disable_theory: z.boolean().optional().default(false)
+});
+
+const examSettingsSchema = z.object({
+  allow_theory_during_quiz: z.boolean()
 });
 
 const submitQuizSchema = z.object({
@@ -172,6 +177,16 @@ app.get("/api/health", async (c) => {
   });
 });
 
+async function getAllowTheoryDuringQuiz(db: D1Database): Promise<boolean> {
+  const val = await getSetting(db, "allow_theory_during_quiz");
+  return val !== "false";
+}
+
+app.get("/api/settings/public", async (c) => {
+  const allowTheory = await getAllowTheoryDuringQuiz(c.env.DB);
+  return c.json({ allow_theory_during_quiz: allowTheory });
+});
+
 app.get("/api/pool/stats", async (c) => {
   const stats = await getPoolStats(c.env.DB);
   return c.json(stats);
@@ -192,9 +207,13 @@ app.post("/api/quiz/generate", async (c) => {
     );
   }
 
-  const activeQuestions = await getActiveQuestions(c.env.DB);
+  const [activeQuestions, adminAllowsTheory] = await Promise.all([
+    getActiveQuestions(c.env.DB),
+    getAllowTheoryDuringQuiz(c.env.DB)
+  ]);
   const { questions, mcqCount, fillCount } = buildRandomizedQuiz(activeQuestions, 40, 10);
   const timeLimitSeconds = 45 * 60; // 45 minutes per exam
+  const allowTheoryDuringQuiz = adminAllowsTheory && !parsed.data.disable_theory;
 
   if (questions.length === 0) {
     return c.json(
@@ -212,7 +231,8 @@ app.post("/api/quiz/generate", async (c) => {
       student_name: parsed.data.student_name,
       mcq_count: mcqCount,
       fill_count: fillCount,
-      time_limit_seconds: timeLimitSeconds
+      time_limit_seconds: timeLimitSeconds,
+      allow_theory_during_quiz: allowTheoryDuringQuiz
     })
   );
 
@@ -221,6 +241,7 @@ app.post("/api/quiz/generate", async (c) => {
     student_name: parsed.data.student_name,
     started_at: startedAt,
     time_limit_seconds: timeLimitSeconds,
+    allow_theory_during_quiz: allowTheoryDuringQuiz,
     mcq_count: mcqCount,
     fill_count: fillCount,
     questions
@@ -479,6 +500,30 @@ app.post("/api/admin/passcode", async (c) => {
   const hashed = await hashPasscodePBKDF2(newPasscode);
   await setSetting(c.env.DB, "admin_passcode_hash", hashed);
   return c.json({ ok: true });
+});
+
+app.put("/api/admin/settings", async (c) => {
+  const denied = await requireAdmin(c.req.raw, c.env);
+  if (denied) return denied;
+
+  const body = await c.req.json().catch(() => null);
+  const parsed = examSettingsSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: "Cài đặt không hợp lệ." }, 400);
+  }
+
+  await setSetting(
+    c.env.DB,
+    "allow_theory_during_quiz",
+    parsed.data.allow_theory_during_quiz ? "true" : "false"
+  );
+  console.log(
+    JSON.stringify({
+      message: "exam_settings_updated",
+      allow_theory_during_quiz: parsed.data.allow_theory_during_quiz
+    })
+  );
+  return c.json({ allow_theory_during_quiz: parsed.data.allow_theory_during_quiz });
 });
 
 app.get("/api/admin/questions", async (c) => {

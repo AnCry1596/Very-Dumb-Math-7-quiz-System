@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Clock, History, RefreshCw, Shuffle } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, History, Lock, RefreshCw, Shuffle } from "lucide-react";
 import { TOPICS } from "../../shared/topics";
 import type { AttemptSummary, PoolStats } from "../../shared/types";
 import { api } from "../lib/api";
@@ -7,7 +7,7 @@ import { api } from "../lib/api";
 interface StudentHomeProps {
   studentName: string;
   onStudentNameChange: (name: string) => void;
-  onStartQuiz: (name: string) => Promise<void>;
+  onStartQuiz: (name: string, disableTheory: boolean) => Promise<void>;
   starting: boolean;
   startError: string | null;
   onOpenTheory: () => void;
@@ -51,6 +51,8 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
   const [attempts, setAttempts] = useState<AttemptSummary[]>([]);
   const [attemptsLoading, setAttemptsLoading] = useState(true);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [adminAllowsTheory, setAdminAllowsTheory] = useState(true);
+  const [disableTheoryForRun, setDisableTheoryForRun] = useState(false);
 
   const loadStats = async () => {
     setStatsLoading(true);
@@ -80,6 +82,10 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
   useEffect(() => {
     void loadStats();
     void loadAttempts();
+    api
+      .getPublicSettings()
+      .then((s) => setAdminAllowsTheory(s.allow_theory_during_quiz))
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,7 +96,7 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
       return;
     }
     setNameError(null);
-    await onStartQuiz(cleaned);
+    await onStartQuiz(cleaned, !adminAllowsTheory || disableTheoryForRun);
   };
 
   return (
@@ -131,6 +137,24 @@ export const StudentHome: React.FC<StudentHomeProps> = ({
               {startError && (
                 <div className="alert alert--error" role="alert">
                   {startError}
+                </div>
+              )}
+
+              {adminAllowsTheory ? (
+                <label className="check-inline exam-mode-option">
+                  <input
+                    type="checkbox"
+                    checked={disableTheoryForRun}
+                    onChange={(e) => setDisableTheoryForRun(e.target.checked)}
+                  />
+                  <span>Tắt nhắc lại lý thuyết trong khi làm bài (chế độ thi thử)</span>
+                </label>
+              ) : (
+                <div className="exam-mode-notice">
+                  <Lock size={15} aria-hidden="true" />
+                  <span>
+                    Chế độ thi nghiêm túc đang bật: nhắc lại lý thuyết được tắt trong suốt bài làm (vẫn xem lại được sau khi nộp bài).
+                  </span>
                 </div>
               )}
 

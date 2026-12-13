@@ -155,6 +155,33 @@ async function main() {
   });
   assert(deletedQ.status === 200 && deletedQ.json.deleted === newQId, "Admin delete question");
 
+  // 8b. Admin toggle theory reminders OFF during exam -> verify enforced -> restore original
+  const beforeSettings = await req("/api/settings/public");
+  assert(beforeSettings.status === 200 && typeof beforeSettings.json.allow_theory_during_quiz === "boolean", "Public settings endpoint");
+  const origAllow = beforeSettings.json.allow_theory_during_quiz;
+
+  const setOff = await req("/api/admin/settings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify({ allow_theory_during_quiz: false })
+  });
+  assert(setOff.status === 200 && setOff.json.allow_theory_during_quiz === false, "Admin disable theory during quiz");
+
+  const qStrict = await req("/api/quiz/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ student_name: "Minh Anh", disable_theory: false })
+  });
+  assert(qStrict.status === 200 && qStrict.json.allow_theory_during_quiz === false, "Strict mode enforced on generated quiz");
+
+  // Restore original setting
+  const setRestore = await req("/api/admin/settings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify({ allow_theory_during_quiz: origAllow })
+  });
+  assert(setRestore.status === 200 && setRestore.json.allow_theory_during_quiz === origAllow, "Restored original theory setting");
+
   // Cleanup test attempt
   const delAttempt = await req(`/api/admin/attempts/${submitted.json.id}`, {
     method: "DELETE",
