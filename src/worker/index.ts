@@ -212,7 +212,7 @@ app.post("/api/quiz/generate", async (c) => {
     getAllowTheoryDuringQuiz(c.env.DB)
   ]);
   const { questions, mcqCount, fillCount } = buildRandomizedQuiz(activeQuestions, 40, 10);
-  const timeLimitSeconds = 45 * 60; // 45 minutes per exam
+  const timeLimitSeconds = 30 * 60; // 30 minutes per exam
   const allowTheoryDuringQuiz = adminAllowsTheory && !parsed.data.disable_theory;
 
   if (questions.length === 0) {

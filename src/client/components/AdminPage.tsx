@@ -554,7 +554,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onReviewAttempt }) => {
               <span>
                 {allowTheoryDuringQuiz
                   ? "Đang bật: học sinh có thể mở sổ tay công thức khi làm đề (hoặc tự tắt trước khi thi)."
-                  : "Đang tắt (thi nghiêm túc): ẩn toàn bộ nút Nhắc lý thuyết trong suốt 45 phút làm bài."}
+                  : "Đang tắt (thi nghiêm túc): ẩn toàn bộ nút Nhắc lý thuyết trong suốt 30 phút làm bài."}
               </span>
             </div>
           </div>

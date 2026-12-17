@@ -289,5 +289,75 @@ export const DIAGRAMS = {
     <text x="108" y="162" font-size="13" font-weight="700" fill="var(--color-accent-deep)">D</text>
     <text x="222" y="152" font-size="14" font-weight="700" fill="var(--color-ink)">C</text>
     <text x="174" y="136" font-size="12" font-family="var(--font-outlier)" fill="var(--color-ink-2)">36°</text>
+  `),
+
+  // Đề 11 KNTT Câu 10: △ABC, D, E trên BC sao cho AD = AE, ∠B = 48°, ∠AED = 65°
+  tri_ade_isosceles_48_65: wrap(`
+    <polygon points="122,26 30,146 232,146" fill="color-mix(in oklab, var(--p-sat) 22%, transparent)" stroke="var(--color-ink)" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="122" y1="26" x2="94" y2="146" stroke="var(--color-accent)" stroke-width="2"/>
+    <line x1="122" y1="26" x2="150" y2="146" stroke="var(--color-accent)" stroke-width="2"/>
+    <line x1="103" y1="84" x2="113" y2="87" stroke="var(--color-accent)" stroke-width="1.8"/>
+    <line x1="141" y1="84" x2="131" y2="87" stroke="var(--color-accent)" stroke-width="1.8"/>
+    <text x="118" y="18" font-size="14" font-weight="700" fill="var(--color-ink)">A</text>
+    <text x="16" y="154" font-size="14" font-weight="700" fill="var(--color-ink)">B</text>
+    <text x="236" y="154" font-size="14" font-weight="700" fill="var(--color-ink)">C</text>
+    <text x="89" y="164" font-size="13" font-weight="700" fill="var(--color-accent-deep)">D</text>
+    <text x="146" y="164" font-size="13" font-weight="700" fill="var(--color-accent-deep)">E</text>
+    <text x="46" y="138" font-size="11" font-family="var(--font-outlier)" fill="var(--color-ink-2)">48°</text>
+    <text x="122" y="138" font-size="11" font-family="var(--font-outlier)" fill="var(--color-accent-deep)">65°</text>
+  `),
+
+  // Đề 11 KNTT Bài 5: m ⊥ a, m ⊥ b, ∠CDb = 110°, tìm ∠ACD
+  angle_cd_par_110: wrap(`
+    <line x1="24" y1="42" x2="236" y2="42" stroke="var(--color-ink)" stroke-width="2"/>
+    <line x1="24" y1="138" x2="236" y2="138" stroke="var(--color-ink)" stroke-width="2"/>
+    <line x1="68" y1="18" x2="68" y2="162" stroke="var(--color-muted)" stroke-width="1.8"/>
+    <polyline points="68,54 80,54 80,42" fill="none" stroke="var(--color-muted)" stroke-width="1.5"/>
+    <polyline points="68,126 80,126 80,138" fill="none" stroke="var(--color-muted)" stroke-width="1.5"/>
+    <line x1="176" y1="18" x2="128" y2="162" stroke="var(--color-accent)" stroke-width="2"/>
+    <path d="M 142,120 A 18,18 0 0,1 154,138" fill="none" stroke="var(--color-accent)" stroke-width="1.8"/>
+    <text x="240" y="46" font-size="12" font-style="italic" fill="var(--color-ink)">a</text>
+    <text x="240" y="142" font-size="12" font-style="italic" fill="var(--color-ink)">b</text>
+    <text x="54" y="24" font-size="12" font-style="italic" fill="var(--color-muted)">m</text>
+    <text x="176" y="34" font-size="13" font-weight="700" fill="var(--color-ink)">C</text>
+    <text x="118" y="156" font-size="13" font-weight="700" fill="var(--color-ink)">D</text>
+    <text x="158" y="128" font-size="11" font-family="var(--font-outlier)" fill="var(--color-accent-deep)">110°</text>
+    <text x="172" y="64" font-size="11" font-family="var(--font-outlier)" fill="var(--color-muted)">?</text>
+  `),
+
+  // KNTT Đề 05 Bài 4: Ax ∥ By, ∠xAM = 50°, ∠yBM = 30°, tính ∠AMB
+  angle_amb_50_30: wrap(`
+    <line x1="50" y1="36" x2="226" y2="36" stroke="var(--color-ink)" stroke-width="2"/>
+    <line x1="50" y1="142" x2="226" y2="142" stroke="var(--color-ink)" stroke-width="2"/>
+    <polyline points="50,36 144,92 50,142" fill="none" stroke="var(--color-accent)" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 74,36 A 24,24 0 0,1 70,48" fill="none" stroke="var(--color-accent)" stroke-width="1.6"/>
+    <path d="M 74,142 A 24,24 0 0,0 70,131" fill="none" stroke="var(--color-accent)" stroke-width="1.6"/>
+    <text x="34" y="40" font-size="13" font-weight="700" fill="var(--color-ink)">A</text>
+    <text x="230" y="40" font-size="13" font-style="italic" fill="var(--color-ink)">x</text>
+    <text x="34" y="146" font-size="13" font-weight="700" fill="var(--color-ink)">B</text>
+    <text x="230" y="146" font-size="13" font-style="italic" fill="var(--color-ink)">y</text>
+    <text x="152" y="96" font-size="13" font-weight="700" fill="var(--color-accent-deep)">M</text>
+    <text x="86" y="54" font-size="11" font-family="var(--font-outlier)" fill="var(--color-ink-2)">50°</text>
+    <text x="86" y="132" font-size="11" font-family="var(--font-outlier)" fill="var(--color-ink-2)">30°</text>
+    <text x="116" y="96" font-size="12" font-family="var(--font-outlier)" fill="var(--color-accent-deep)">?</text>
+  `),
+
+  // MathX Đề 06 Bài 6: AB ∥ EF, CD ⊥ DE, DE ⊥ EF, ∠BCD = 124°, tính ∠ABC
+  angle_abc_124_par: wrap(`
+    <line x1="28" y1="36" x2="122" y2="36" stroke="var(--color-ink)" stroke-width="2"/>
+    <line x1="122" y1="36" x2="178" y2="96" stroke="var(--color-accent)" stroke-width="2"/>
+    <line x1="178" y1="96" x2="232" y2="96" stroke="var(--color-ink)" stroke-width="2"/>
+    <line x1="232" y1="96" x2="232" y2="148" stroke="var(--color-muted)" stroke-width="2"/>
+    <line x1="36" y1="148" x2="232" y2="148" stroke="var(--color-ink)" stroke-width="2"/>
+    <polyline points="220,96 220,108 232,108" fill="none" stroke="var(--color-muted)" stroke-width="1.5"/>
+    <polyline points="220,148 220,136 232,136" fill="none" stroke="var(--color-muted)" stroke-width="1.5"/>
+    <text x="16" y="40" font-size="13" font-weight="700" fill="var(--color-ink)">A</text>
+    <text x="124" y="28" font-size="13" font-weight="700" fill="var(--color-ink)">B</text>
+    <text x="166" y="114" font-size="13" font-weight="700" fill="var(--color-ink)">C</text>
+    <text x="236" y="96" font-size="13" font-weight="700" fill="var(--color-ink)">D</text>
+    <text x="236" y="154" font-size="13" font-weight="700" fill="var(--color-ink)">E</text>
+    <text x="22" y="154" font-size="13" font-weight="700" fill="var(--color-ink)">F</text>
+    <text x="176" y="88" font-size="11" font-family="var(--font-outlier)" fill="var(--color-accent-deep)">124°</text>
+    <text x="96" y="54" font-size="11" font-family="var(--font-outlier)" fill="var(--color-muted)">?</text>
   `)
 };

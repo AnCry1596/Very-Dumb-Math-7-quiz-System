@@ -63,7 +63,7 @@ async function main() {
   });
   assert(q1.status === 200, "Quiz generate 1");
   assert(q1.json.mcq_count === 40 && q1.json.fill_count === 10, `Expected 40+10, got ${q1.json.mcq_count}+${q1.json.fill_count}`);
-  assert(q1.json.time_limit_seconds === 2700, `Expected 2700s (45 min), got ${q1.json.time_limit_seconds}`);
+  assert(q1.json.time_limit_seconds === 1800, `Expected 1800s (30 min), got ${q1.json.time_limit_seconds}`);
   assert(q1.json.questions.length === 50, "50 questions total");
   assert(!("correct_option" in q1.json.questions[0]), "No answer leakage");
 

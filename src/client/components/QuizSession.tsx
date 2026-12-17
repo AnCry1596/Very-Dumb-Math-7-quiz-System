@@ -62,7 +62,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
     return {};
   });
 
-  const timeLimitSeconds = session.time_limit_seconds || 45 * 60;
+  const timeLimitSeconds = session.time_limit_seconds || 30 * 60;
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [filter, setFilter] = useState<SectionFilter>("all");
   const [elapsed, setElapsed] = useState(0);
@@ -216,7 +216,7 @@ export const QuizSession: React.FC<QuizSessionProps> = ({
             </span>
             <span
               className={`quiz-bar__clock mono ${clockStateClass}`}
-              aria-label="Thời gian còn lại của bài thi 45 phút"
+              aria-label="Thời gian còn lại của bài thi 30 phút"
             >
               <Clock size={15} aria-hidden="true" />
               Còn {formatClock(remainingSeconds)}
